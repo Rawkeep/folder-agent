@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>folder-agent — Anmeldung</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body class="login-body">
+<main class="login-card">
+  <div class="login-head">
+    <span class="bar-glyph">⌁</span>
+    <h1>folder-agent</h1>
+  </div>
+  <p class="login-hint">
+    Zugriffs-Token eingeben — es steht als <code>FOLDER_AGENT_TOKEN</code> in der
+    <code>.env</code>. Ist dort keines hinterlegt, gibt der Server beim Start eines aus.
+  </p>
+  <form id="login-form">
+    <input
+      type="password"
+      id="token"
+      placeholder="Zugriffs-Token"
+      autocomplete="current-password"
+      required
+    />
+    <button type="submit">Anmelden</button>
+  </form>
+  <p class="login-error" id="login-error" hidden>Token ungültig.</p>
+</main>
+
+<script>
+  const form = document.getElementById('login-form');
+  const tokenEl = document.getElementById('token');
+  const errorEl = document.getElementById('login-error');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.hidden = true;
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: tokenEl.value }),
+    });
+    if (res.ok) {
+      window.location.href = '/';
+    } else {
+      errorEl.hidden = false;
+      tokenEl.select();
+    }
+  });
+</script>
+</body>
+</html>

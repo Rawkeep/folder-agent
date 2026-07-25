@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>folder-agent</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="bar">
+  <div class="bar-title">
+    <span class="bar-glyph">⌁</span>
+    <h1>folder-agent</h1>
+  </div>
+  <div class="bar-status">
+    <span class="pill" id="pill-dir">Ordner: …</span>
+    <span class="pill pill-accent" id="pill-backend">Backend: …</span>
+  </div>
+</header>
+
+<main class="log" id="log">
+  <p class="log-empty">Stelle dem Agenten eine Frage oder einen Auftrag zu den Dateien im Datenordner.</p>
+</main>
+
+<form class="input-bar" id="task-form">
+  <textarea
+    id="prompt"
+    placeholder="z. B. „Fasse notiz.md zusammen“ oder „Erstelle summary.md mit …“"
+    rows="1"
+    required
+  ></textarea>
+  <button type="submit" id="submit-btn">Senden</button>
+</form>
+
+<script src="app.js"></script>
+</body>
+</html>
