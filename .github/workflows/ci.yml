@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+# Das Repo hat (noch) keine Testsuite. Statt eine CI zu bauen, die nichts prüft,
+# deckt dieser Workflow ab, was ohne Tests belastbar prüfbar ist: lassen sich die
+# Abhängigkeiten überhaupt installieren, und sind alle Module syntaktisch heil.
+# Beides fängt genau die Fehler, die sonst erst beim Start auf dem Server auffallen.
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Abhängigkeiten installieren
+        run: npm ci
+      - name: Syntaxprüfung aller Module
+        run: |
+          set -e
+          fehler=0
+          while IFS= read -r f; do
+            if node --check "$f"; then
+              echo "ok   $f"
+            else
+              echo "FEHLER $f"
+              fehler=1
+            fi
+          done < <(find . -name '*.js' -not -path './node_modules/*' -not -path './.git/*')
+          exit $fehler
+      - name: Server startet und antwortet
+        env:
+          # Der Start braucht keinen echten Schlüssel — geprüft wird nur, dass der
+          # Prozess hochkommt und die Oberfläche ausliefert, nicht ein LLM-Aufruf.
+          ANTHROPIC_API_KEY: dummy-fuer-den-start
+          FOLDER_AGENT_PORT: '5190'
+        run: |
+          node server.js &
+          pid=$!
+          for _ in $(seq 1 20); do
+            sleep 1
+            if curl -fsS "http://127.0.0.1:5190/" >/dev/null 2>&1; then
+              echo "Server antwortet."
+              kill $pid
+              exit 0
+            fi
+          done
+          echo "Server hat nicht geantwortet."
+          kill $pid 2>/dev/null || true
+          exit 1
